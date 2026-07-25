@@ -1,0 +1,1 @@
+alarm[0] = 5; // Hitbox lasts for 5 frames

@@ -1,0 +1,25 @@
+{
+  "$GMParticleSystem":"",
+  "%Name":"par_explosion_test",
+  "backdropHeight":768,
+  "backdropImageOpacity":0.5,
+  "backdropImagePath":"",
+  "backdropWidth":1366,
+  "backdropXOffset":0.0,
+  "backdropYOffset":0.0,
+  "drawOrder":0,
+  "emitters":[
+    {"$GMPSEmitter":"","%Name":"Emitter","additiveBlend":true,"directionIncrease":0.0,"directionMax":358.0,"directionMin":6.0,"directionWiggle":0.0,"distribution":0,"editorColour":4278892031,"editorDrawShape":true,"emitCount":10,"emitDelayMax":0.0,"emitDelayMin":0.0,"emitDelayUnits":0,"emitIntervalMax":0.0,"emitIntervalMin":0.0,"emitIntervalUnits":0,"enabled":true,"endColour":4280041215,"GMPresetName":null,"gravityDirection":-3.0,"gravityForce":2.0,"headPosition":0.0,"lifetimeMax":10.0,"lifetimeMin":5.0,"linkedEmitter":null,"locked":false,"midColour":4279359487,"mode":1,"name":"Emitter","orientationIncrease":0.0,"orientationMax":0.0,"orientationMin":0.0,"orientationRelative":false,"orientationWiggle":0.0,"regionH":2.0,"regionW":4.0,"regionX":0.0,"regionY":0.0,"resourceType":"GMPSEmitter","resourceVersion":"2.0","scaleX":2.0,"scaleY":2.0,"shape":3,"sizeIncrease":-0.1,"sizeMax":1.0,"sizeMin":1.0,"sizeWiggle":0.0,"spawnOnDeathCount":2,"spawnOnDeathGMPreset":null,"spawnOnDeathId":null,"spawnOnUpdateCount":1,"spawnOnUpdateGMPreset":null,"spawnOnUpdateId":null,"speedIncrease":1.0,"speedMax":5.0,"speedMin":0.0,"speedWiggle":1.0,"spriteAnimate":false,"spriteId":null,"spriteRandom":false,"spriteStretch":true,"startColour":4278190220,"texture":7,},
+  ],
+  "name":"par_explosion_test",
+  "parent":{
+    "name":"save 1",
+    "path":"save 1.yyp",
+  },
+  "resourceType":"GMParticleSystem",
+  "resourceVersion":"2.0",
+  "showBackdrop":true,
+  "showBackdropImage":false,
+  "xorigin":0,
+  "yorigin":0,
+}
