@@ -36,6 +36,9 @@
     "name":"spr_glass",
     "path":"sprites/spr_glass/spr_glass.yy",
   },
-  "spriteMaskId":null,
+  "spriteMaskId":{
+    "name":"spr_wall_td",
+    "path":"sprites/spr_wall_td/spr_wall_td.yy",
+  },
   "visible":true,
 }

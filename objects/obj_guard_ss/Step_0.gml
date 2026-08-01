@@ -1,5 +1,14 @@
-// --- INITIALIZE FRAME VARIABLES ---
-var drop_through_platform = false;
+// obj_guard_ss - Step Event
+
+// --- DEATH CHECK ---
+if (hp <= 0) {
+    instance_destroy();
+    exit; 
+}
+
+// --- FRAME INITIALIZATION ---
+var is_dropping = false; // Determines if we should phase through platforms
+
 // 1. GRAVITY
 vsp += grv;
 
@@ -13,10 +22,8 @@ switch (state) {
         hsp = 0;
         state_timer--;
         
-        // When timer runs out, start strolling
         if (state_timer <= 0) {
             state = 1;
-            // INCREASED STROLL TIME: Now walks for 3 to 5 seconds
             state_timer = irandom_range(180, 360); 
             facing_dir = choose(-1, 1);
         }
@@ -27,102 +34,94 @@ switch (state) {
     // ==========================================
     case 1:
         hsp = walk_sp * facing_dir;
+        var step_limit = 8; 
         
-        // Check for walls ahead
-        var _wall_ahead = place_meeting(x + facing_dir, y, par_solid_td);
+        var _wall_ahead = place_meeting(x + facing_dir, y, par_solid_ss) && place_meeting(x + facing_dir, y - step_limit, par_solid_ss);
+        var _solid_ledge = !place_meeting(x + (facing_dir * 16), y + 24, par_solid_ss);
+        var _plat_ledge = !place_meeting(x + (facing_dir * 16), y + 24, obj_oneway_platform);
         
-        // Ledge Detection: Is there NO solid AND NO platform ahead?
-        var _solid_ledge = !place_meeting(x + (facing_dir * 16), y + 1, par_solid_td);
-        var _plat_ledge = !place_meeting(x + (facing_dir * 16), y + 1, obj_oneway_platform);
-        
-        // Turn around if hitting a wall, OR if about to walk off a ledge into empty air
         if (_wall_ahead || (_solid_ledge && _plat_ledge)) {
             facing_dir *= -1;
         }
 
-        // Only count down and return to idle IF this isn't an endless stroller
         if (!never_stops) {
             state_timer--;
-            
-            // When timer runs out, go back to idling
             if (state_timer <= 0) {
                 state = 0;
-                // Idle time remains 2 to 6 seconds
                 state_timer = irandom_range(120, 360); 
             }
         }
         break;
 
-// ==========================================
-    // STATE 2: SMART CHASE & PATHFINDING
+    // ==========================================
+    // STATE 2: SMART CHASE (BUMPER-STAIR AI)
     // ==========================================
     case 2:
         if (instance_exists(obj_CharB)) {
             
-            var target_x = obj_CharB.x;
-            drop_through_platform = false; 
-            
-            // 1. STAIR PATHFINDING (Only runs if player is far above/below)
-            if (abs(obj_CharB.y - y) > 48) {
-                if (instance_exists(par_stairs_ss)) {
-                    var nearest_stair = instance_nearest(x, y, par_stairs_ss);
-                    var on_stair = place_meeting(x, y + 4, par_stairs_ss);
-                    
-                    if (!on_stair) {
-                        // Walk to the stairs
-                        target_x = nearest_stair.x;
+            var dist_x = obj_CharB.x - x;
+            var dist_y = obj_CharB.y - y;
+            var dir = sign(dist_x);
+            if (dir == 0) dir = facing_dir;
+
+            // Environmental Physics Check
+            var on_stairs = place_meeting(x, y + 24, par_stairs_ss); 
+            var block_solid = collision_line(x, y - 16, obj_CharB.x, obj_CharB.y - 16, par_solid_ss, false, true);
+            var block_plat  = collision_line(x, y - 16, obj_CharB.x, obj_CharB.y - 16, obj_oneway_platform, false, true);
+            var path_blocked = (block_solid != noone) || (block_plat != noone);
+
+            // IF PLAYER IS HIDING ON ANOTHER FLOOR
+            if (path_blocked && abs(dist_y) > 48) {
+                
+                if (on_stairs) {
+                    // WE ARE AT THE STAIRS! Feel which side goes downhill
+                    var down_right = place_meeting(x + 32, y + 32, par_stairs_ss);
+                    var down_left  = place_meeting(x - 32, y + 32, par_stairs_ss);
+                    var down_dir = 0;
+
+                    if (down_right && down_left) down_dir = sign(dist_x);
+                    else if (down_right) down_dir = 1;
+                    else if (down_left) down_dir = -1;
+                    else down_dir = sign(dist_x);
+
+                    if (dist_y > 0) { // Player is BELOW
+                        dir = down_dir; // WALK DOWN THE SLOPE!
+                        
+                        // If standing on an orange platform, tell collisions to ignore it
+                        if (place_meeting(x, y + 1, obj_oneway_platform)) {
+                            is_dropping = true; 
+                        }
                     } 
-                    else {
-                        // We ARE on the stairs! Scan slopes!
-                        var right_y = y;
-                        var left_y = y;
-                        
-                        // Scan right
-                        if (place_meeting(x + 8, right_y, par_solid_td)) {
-                            while (place_meeting(x + 8, right_y, par_solid_td) && right_y > y - 16) right_y--;
-                        } else {
-                            while (!place_meeting(x + 8, right_y + 1, par_solid_td) && right_y < y + 16) right_y++;
+                    else { // Player is ABOVE
+                        dir = -down_dir; // WALK UP THE SLOPE!
+                    }
+                } 
+                else {
+                    // SEARCH THE FLOOR FOR STAIRS
+                    dir = facing_dir;
+                    
+                    var hit_wall = place_meeting(x + dir * chase_sp, y, par_solid_ss);
+                    if (hit_wall) {
+                        var is_slope = false;
+                        for (var i = 1; i <= 8; i++) {
+                            if (!place_meeting(x + dir * chase_sp, y - i, par_solid_ss)) {
+                                is_slope = true; break;
+                            }
                         }
-                        
-                        // Scan left
-                        if (place_meeting(x - 8, left_y, par_solid_td)) {
-                            while (place_meeting(x - 8, left_y, par_solid_td) && left_y > y - 16) left_y--;
-                        } else {
-                            while (!place_meeting(x - 8, left_y + 1, par_solid_td) && left_y < y + 16) left_y++;
-                        }
-                        
-                        if (obj_CharB.y > y) {
-                            if (right_y > left_y) target_x = x + 100; 
-                            else target_x = x - 100; 
-                        } else {
-                            if (right_y < left_y) target_x = x + 100; 
-                            else target_x = x - 100; 
+                        if (!is_slope) {
+                            dir = -dir; // Turn around!
+                            facing_dir = dir;
                         }
                     }
                 }
             }
 
-            // 2. UNIVERSAL PLATFORM DROP (The Fix!)
-            // If the guard reaches their target X, but the player is below them, 
-            // AND they are standing on an orange platform... drop through!
-            if (abs(target_x - x) < 8 && obj_CharB.y > y && place_meeting(x, y + 1, obj_oneway_platform)) {
-                drop_through_platform = true;
-            }
+            // 3. APPLY MOVEMENT
+            hsp = dir * chase_sp;
+            if (dir != 0) facing_dir = dir;
 
-            // 3. MOVE TO TARGET EXACTLY
-            var distance_to_target = abs(target_x - x);
-            
-            if (distance_to_target > 0 || drop_through_platform) {
-                // Prevent facing_dir from becoming 0 if they are exactly on the pixel
-                if (target_x != x) facing_dir = sign(target_x - x);
-                
-                if (drop_through_platform) {
-                    hsp = facing_dir * 1; // Tiny momentum to slide onto stairs
-                    vsp += grv;           // Force gravity to pull them through the platform
-                } else {
-                    hsp = facing_dir * min(chase_sp, distance_to_target); 
-                }
-            } else {
+            // Stop jittering when right on top of the player
+            if (!path_blocked && abs(dist_x) < chase_sp && abs(dist_y) < 48) {
                 hsp = 0; 
             }
             
@@ -139,15 +138,24 @@ switch (state) {
     // ==========================================
     case 3:
         hsp = 0;
-        
         if (instance_exists(obj_CharB)) {
-            // Lock the player's position to the guard's position
             obj_CharB.x = x;
-            
-            // Tell the player object they are pinned
             obj_CharB.is_pinned = true; 
-            
-            // Damage or struggle logic goes here!
+        }
+        break;
+
+    // ==========================================
+    // STATE 4: STUNNED / KNOCKED DOWN
+    // ==========================================
+    case 4:
+        var _on_ground = (place_meeting(x, y + 1, par_solid_ss) || place_meeting(x, y + 1, obj_oneway_platform));
+        if (_on_ground) hsp = lerp(hsp, 0, 0.15); 
+        
+        if (stun_timer > 0) {
+            stun_timer--;
+        } else {
+            state = 2; 
+            is_alerted = true;
         }
         break;
 }
@@ -156,13 +164,9 @@ switch (state) {
 if (state == 0 || state == 1) {
     if (instance_exists(obj_CharB)) {
         var dist = distance_to_object(obj_CharB);
-        
-        // If the player is within range, AND there is no wall blocking the view
-        if (dist < alert_distance && !collision_line(x, y, obj_CharB.x, obj_CharB.y, par_solid_td, false, true)) {
-            
-            // Check if the guard is actually facing the player's direction
+        if (dist < alert_distance && !collision_line(x, y, obj_CharB.x, obj_CharB.y, par_solid_ss, false, true)) {
             if (sign(obj_CharB.x - x) == facing_dir || dist < 50) { 
-                state = 2; // ALERTED! START CHASE!
+                state = 2; 
                 is_alerted = true;
             }
         }
@@ -173,18 +177,16 @@ if (state == 0 || state == 1) {
 // 4. HORIZONTAL COLLISION & STAIRS (SLOPES)
 // ==========================================
 var step_limit = max(abs(hsp), 8); 
-var was_on_ground = place_meeting(x, y + 1, par_solid_td); 
+var was_on_ground = place_meeting(x, y + 1, par_solid_ss) || place_meeting(x, y + 1, obj_oneway_platform); 
 
 // --- UPHILL STEP LOGIC ---
-if (place_meeting(x + hsp, y, par_solid_td)) {
+if (place_meeting(x + hsp, y, par_solid_ss)) {
     var yplus = 0;
-    
-    while (place_meeting(x + hsp, y - yplus, par_solid_td) && yplus <= step_limit) {
+    while (place_meeting(x + hsp, y - yplus, par_solid_ss) && yplus <= step_limit) {
         yplus += 1;
     }
-    
-    if (place_meeting(x + hsp, y - yplus, par_solid_td)) {
-        while (!place_meeting(x + sign(hsp), y, par_solid_td)) {
+    if (place_meeting(x + hsp, y - yplus, par_solid_ss)) {
+        while (!place_meeting(x + sign(hsp), y, par_solid_ss)) {
             x += sign(hsp);
         }
         hsp = 0;
@@ -195,14 +197,17 @@ if (place_meeting(x + hsp, y, par_solid_td)) {
 x += hsp;
 
 // --- DOWNHILL SNAP ---
-if (was_on_ground && vsp >= 0 && !place_meeting(x, y + 1, par_solid_td)) {
+// CRITICAL FIX: If we are actively dropping through a platform, ignore the platform check 
+// so the engine is FORCED to snap us to the solid stairs underneath!
+var plat_below = place_meeting(x, y + 1, obj_oneway_platform);
+if (is_dropping) plat_below = false; 
+
+if (was_on_ground && vsp >= 0 && !place_meeting(x, y + 1, par_solid_ss) && !plat_below) {
     var yminus = 0;
-    
-    while (!place_meeting(x, y + yminus, par_solid_td) && yminus <= step_limit) {
+    while (!place_meeting(x, y + yminus, par_solid_ss) && yminus <= step_limit) {
         yminus += 1;
     }
-    
-    if (place_meeting(x, y + yminus, par_solid_td)) {
+    if (place_meeting(x, y + yminus, par_solid_ss)) {
         y += yminus - 1; 
     }
 }
@@ -210,20 +215,15 @@ if (was_on_ground && vsp >= 0 && !place_meeting(x, y + 1, par_solid_td)) {
 // ==========================================
 // 5. VERTICAL COLLISION & PLATFORMS
 // ==========================================
-if (place_meeting(x, y + vsp, par_solid_td)) {
-    while (!place_meeting(x, y + sign(vsp), par_solid_td)) {
+if (place_meeting(x, y + vsp, par_solid_ss)) {
+    while (!place_meeting(x, y + sign(vsp), par_solid_ss)) {
         y += sign(vsp);
     }
     vsp = 0;
 } 
-// Platform collision so the guard can chase the player onto ledges!
 else {
     var _platform = instance_place(x, y + vsp, obj_oneway_platform);
     
-    // NEW: We added "&& state == 2 && !drop_through_platform" check!
-    // This allows the guard to fall through the platform if their brain told them to.
-    var is_dropping = (state == 2 && drop_through_platform);
-
     if (_platform != noone && vsp > 0 && round(bbox_bottom) <= round(_platform.bbox_top) && !is_dropping) {
         while (!place_meeting(x, y + sign(vsp), obj_oneway_platform)) {
             y += sign(vsp);
@@ -233,12 +233,18 @@ else {
 }
 y += vsp;
 
-// 6. ANIMATION & SPRITE FLIPPING
-if (hsp != 0) {
-    image_xscale = sign(hsp); // Ensure he always looks the way he is actively moving
-} else {
-    image_xscale = facing_dir; 
+// ==========================================
+// 6. ANIMATION LOGIC
+// ==========================================
+if (state != 4) { 
+    if (hsp != 0) image_xscale = sign(hsp); 
+    else image_xscale = facing_dir; 
 }
 
-// *Add your sprite switching logic here based on state! 
-// (e.g., if state == 2 { sprite_index = spr_guard_run; })
+switch (state) {
+    case 0: image_blend = c_white; break;  
+    case 1: image_blend = c_yellow; break; 
+    case 2: image_blend = c_red; break;     
+    case 3: image_blend = c_purple; break;  
+    case 4: image_blend = c_gray; break;    
+}

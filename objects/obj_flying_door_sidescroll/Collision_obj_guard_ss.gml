@@ -7,6 +7,6 @@ with (other) {
 }
 
 // Optional: Destroy the door upon hitting a solid wall
-if (place_meeting(x, y, obj_wall)) {
+if (place_meeting(x, y, obj_wall_td)) {
     instance_destroy();
 }

@@ -1,6 +1,11 @@
 // --- Weapon Data ---
-// In a real scenario, this pulls from global.player_b_weapon set by the menu
-equipped_weapon_key = "hand_wraps"; 
+// Check if the menu gave us a weapon, AND explicitly check that it is a valid String!
+if (variable_global_exists("player_b_weapon") && is_string(global.player_b_weapon)) {
+    equipped_weapon_key = global.player_b_weapon;
+} else {
+    equipped_weapon_key = "hand_wraps"; 
+}
+
 stored_throwable = noone;
 
 // --- Movement Variables ---
@@ -32,4 +37,5 @@ invincible = false;
 was_in_air = false; // Remembers if he was flying on the previous frame
 landing_timer = 0;  // How long the landing pose lasts
 
+// Grapple / Pin mechanics
 is_pinned = false;

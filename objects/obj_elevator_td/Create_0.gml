@@ -1,17 +1,40 @@
-/// @description Elevator & Two-Speed Door Setup
+/// @description Elevator Setup (Spawning Solid Doors)
 
-// State Machine:
-// 0 = Idle (Closed)
-// 1 = Opening (Player approached)
-// 2 = Open (Waiting for player to step inside)
-// 3 = Closing (Player is inside, locking down)
 state = 0; 
+outer_open = 0;
+inner_open = 0;
+door_speed = 0.02;
+max_slide = 64;
 
-// Door Animation Variables
-open_amount = 0;     // This will slide smoothly from 0.0 (closed) to 1.0 (fully open)
-open_speed = 0.03;   // How fast the doors open/close
-max_slide = 64;      // The maximum distance the FAST panel moves in pixels (adjust to your sprite width)
-
-// Trigger & Lock Variables
-trigger_radius = 16; // How close the player must be to the center to lock them in
+open_radius = 200;   // How close the player must be to trigger opening
+trigger_radius = 16; // How close to lock them inside
 player_locked = false;
+
+// ==========================================
+// SPAWN SOLID PHYSICAL DOORS
+// ==========================================
+// Replace "Instances_Doors" with whatever layer you want them on
+var _layer = "Elevator"; 
+
+// 1. Right Outer Door
+door_out_r = instance_create_layer(x, y, _layer, obj_elevator_door_panel);
+door_out_r.sprite_index = spr_elevator_outer;
+door_out_r.image_angle = image_angle; // Match elevator rotation
+
+// 2. Left Outer Door (Flipped)
+door_out_l = instance_create_layer(x, y, _layer, obj_elevator_door_panel);
+door_out_l.sprite_index = spr_elevator_outer;
+door_out_l.image_angle = image_angle;
+door_out_l.image_xscale = -1; // Flip the collision box and sprite
+
+// 3. Right Inner Door
+door_in_r = instance_create_layer(x, y, _layer, obj_elevator_door_panel);
+door_in_r.sprite_index = spr_elevator_inner;
+door_in_r.image_angle = image_angle;
+
+// 4. Left Inner Door (Flipped)
+door_in_l = instance_create_layer(x, y, _layer, obj_elevator_door_panel);
+door_in_l.sprite_index = spr_elevator_inner;
+door_in_l.image_angle = image_angle;
+door_in_l.image_xscale = -1;
+

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_EnvWeaponData",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_EnvWeaponData",
+  "parent":{
+    "name":"Environment",
+    "path":"folders/Side-scroll/Environment.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

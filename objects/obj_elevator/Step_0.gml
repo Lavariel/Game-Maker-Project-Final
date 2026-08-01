@@ -7,8 +7,10 @@ if (state == "closing") {
     if (door_width >= max_width) {
         door_width = max_width;
         
-        // Swap to the actual game level
-        room_goto(rm_sidescroll);
+        // CRITICAL FIX: Go to the room the Menu told us to go to!
+        if (room_exists(target_room)) {
+            room_goto(target_room);
+        }
         
         // Immediately start opening the doors in the new room
         state = "opening"; 
@@ -19,6 +21,7 @@ else if (state == "opening") {
     
     // Once the doors are fully open and off-screen
     if (door_width <= 0) {
-        instance_destroy(); // Clean up the object to free memory
+        // Destroy the persistent object so it doesn't linger forever
+        instance_destroy(); 
     }
 }

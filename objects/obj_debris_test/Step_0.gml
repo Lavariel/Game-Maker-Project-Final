@@ -4,9 +4,9 @@
 image_angle += spin_speed;
 
 // Check for collision with your invisible floor object (obj_solid)
-if (place_meeting(x, y + vspeed, obj_wall)) {
+if (place_meeting(x, y + vspeed, obj_wall_td)) {
     // If we are about to hit the floor, stop moving downwards
-    while (!place_meeting(x, y + sign(vspeed), obj_wall)) {
+    while (!place_meeting(x, y + sign(vspeed), obj_wall_td)) {
         y += sign(vspeed);
     }
     

@@ -119,8 +119,8 @@
   "maintainGms1Font":false,
   "name":"fnt_pixel",
   "parent":{
-    "name":"save 1",
-    "path":"save 1.yyp",
+    "name":"Fonts",
+    "path":"folders/Fonts.yy",
   },
   "pointRounding":0,
   "ranges":[

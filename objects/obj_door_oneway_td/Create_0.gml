@@ -14,6 +14,6 @@ swing_dir = 1;
 is_broken = false;
 
 // Calculate the standard open position (90 degrees from closed)
-open_angle = closed_angle + (90 * swing_dir);
+open_angle = closed_angle + (100 * swing_dir);
 
 peek_target = noone;

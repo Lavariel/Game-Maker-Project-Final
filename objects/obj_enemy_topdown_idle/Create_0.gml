@@ -2,6 +2,9 @@ event_inherited();
 hp = 1;
 move_speed = 9.5; // Slightly faster than the player
 
+// --- KNOCKDOWN / STUN ---
+stun_timer = 0;
+
 // AI States: 0 = Idle/Patrol, 1 = Chasing
 state = 0; 
 sight_radius = 800; // How many pixels far they can see 

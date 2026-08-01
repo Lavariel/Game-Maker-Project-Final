@@ -8,8 +8,8 @@
   "name":"obj_next_level_ss",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Top-down/Structure/Objects.yy",
+    "name":"Transition",
+    "path":"folders/Transition.yy",
   },
   "parentObjectId":null,
   "persistent":false,

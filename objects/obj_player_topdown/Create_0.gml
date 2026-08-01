@@ -1,5 +1,9 @@
 // --- Weapon Data ---
-equipped_weapon_key = "hand_wraps"; 
+if (variable_global_exists("player_b_weapon") && is_string(global.player_b_weapon)) {
+    equipped_weapon_key = global.player_b_weapon;
+} else {
+    equipped_weapon_key = "hand_wraps"; 
+}
 stored_throwable = noone;
 
 // --- Movement Variables ---
@@ -29,3 +33,17 @@ combo_step = 0;       // 0 = Right Hand, 1 = Left Hand
 combo_timer = 0;      // Tracks how long before the combo resets
 
 visual_yscale = 1;
+
+// --- THROW & CATCH ANIMATION FLAGS ---
+is_throwing = false;
+throw_type = 0; // 1 = Stored Brick, 2 = Equipped Weapon
+is_catching = false;
+pending_catch_sprite = noone; // Holds the sprite secretly until frame 3
+
+is_throwing = false;
+throw_type = 0; 
+is_catching = false;
+pending_catch_sprite = noone; 
+
+// --- NEW: Track the specific brick being caught ---
+caught_projectile_id = noone;

@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":2,
   "parent":{
-    "name":"save 1",
-    "path":"save 1.yyp",
+    "name":"Sprite",
+    "path":"folders/Side-scroll/Structure/Sprite.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

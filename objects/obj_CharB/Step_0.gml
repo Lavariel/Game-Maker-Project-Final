@@ -9,6 +9,14 @@ var key_throw = mouse_check_button_pressed(mb_right);
 
 var _weapon_data = global.weapons[$ equipped_weapon_key];
 
+// --- BULLETPROOF SAFETY CHECK ---
+// If the database returns undefined, the weapon key was invalid!
+if (_weapon_data == undefined) {
+    show_debug_message("WARNING: Invalid weapon equipped: " + string(equipped_weapon_key) + ". Defaulting to Hand Wraps.");
+    equipped_weapon_key = "hand_wraps";
+    _weapon_data = global.weapons[$ equipped_weapon_key];
+}
+
 // --- Dynamic Dash Charge System ---
 // 1. Set max rolls dynamically based on the equipped weapon
 max_rolls = (equipped_weapon_key == "hand_wraps") ? 2 : 1;
@@ -48,7 +56,7 @@ if (state == 0) {
 
     // Jumping
     // INTEGRATED STEP 2: Changed obj_wall to par_solid so stairs count as the ground!
-    var _on_ground = place_meeting(x, y + 1, par_solid_td);
+    var _on_ground = place_meeting(x, y + 1, par_solid_ss);
 
     // 2. If not on a wall, check if we are standing on a one-way platform
     if (!_on_ground) {
@@ -106,38 +114,46 @@ if (state == 0) {
         }
     }
 
-    // Trigger Melee Attack
+    // --- UPDATED: Trigger Melee Attack ---
     if (key_attack) {
         state = 2; 
-        attack_timer = _weapon_data.cooldown; // Uses specific weapon cooldown
+        attack_timer = _weapon_data.cooldown; 
         
-        var _hitbox = instance_create_depth(x + (facing * _weapon_data.hitbox_width), y, depth - 1, obj_Player_Hitbox);
+        // DYNAMIC HITBOX SPAWNING: Pulls the exact object from the database!
+        var _hitbox = instance_create_depth(x + (facing * _weapon_data.hitbox_width), y, depth - 1, _weapon_data.hitbox_obj);
+        
         _hitbox.image_xscale = facing; 
         _hitbox.damage = _weapon_data.damage;
         _hitbox.knockdown_time = _weapon_data.knockdown_time;
-        
-        // Deflect and cut
-        _hitbox.can_deflect = _weapon_data.can_deflect;
-        _hitbox.can_cut = _weapon_data.can_cut;
-        _hitbox.is_air_force = (equipped_weapon_key == "brand_new_air_force");
     }
     
-    // Trigger Throw
+// Trigger Throw
     if (key_throw) {
         if (stored_throwable != noone) {
             // Throw stored enemy weapon (placeholder)
             stored_throwable = noone; 
         } 
         else if (_weapon_data.can_be_thrown) {
-            state = 2; // Lock player in a brief throw animation
+            state = 2; 
             attack_timer = 15; // 15 frames of recovery
             
-            var _thrown_bat = instance_create_layer(x, y, "Instances", obj_Thrown_Weapon);
-            _thrown_bat.hspeed = facing * 15; 
-            _thrown_bat.image_xscale = facing;
-            _thrown_bat.sprite_index = spr_MetalBat_Thrown;
-            _thrown_bat.knockdown_time = _weapon_data.knockdown_time;
+            var _thrown_wpn = instance_create_layer(x, y, "Instances", obj_Thrown_Weapon);
+            _thrown_wpn.hspeed = facing * 15; 
+            _thrown_wpn.image_xscale = facing;
+            _thrown_wpn.knockdown_time = _weapon_data.knockdown_time;
+            _thrown_wpn.damage = _weapon_data.damage;
             
+            // Dynamic Sprite Assignment (Assuming you name your throw sprites based on the weapon key)
+            var _sprite_name = "spr_" + equipped_weapon_key + "_thrown";
+            var _spr_asset = asset_get_index(_sprite_name);
+            
+            if (_spr_asset != -1) {
+                _thrown_wpn.sprite_index = _spr_asset;
+            } else {
+                _thrown_wpn.sprite_index = spr_MetalBat_Thrown; // Fallback
+            }
+            
+            // Revert back to hand wraps after throwing your main weapon!
             equipped_weapon_key = "hand_wraps"; 
         }
     }
@@ -152,13 +168,15 @@ else if (state == 1) {
     dash_timer -= 1;
     vsp = 0; // Floating during dash
     
-    // Allow attacking out of a dash
+    // --- UPDATED: Allow attacking out of a dash ---
     if (key_attack) {
         state = 2; 
         invincible = false; // Turn OFF immediately if canceling into an attack
         
         attack_timer = _weapon_data.cooldown; 
-        var _hitbox = instance_create_depth(x + (facing * _weapon_data.hitbox_width), y, depth - 1, obj_Player_Hitbox);
+        
+        // DYNAMIC HITBOX SPAWNING for Dash Attacks!
+        var _hitbox = instance_create_depth(x + (facing * _weapon_data.hitbox_width), y, depth - 1, _weapon_data.hitbox_obj);
         _hitbox.image_xscale = facing; 
         _hitbox.damage = _weapon_data.damage;
         _hitbox.knockdown_time = _weapon_data.knockdown_time;
@@ -180,7 +198,7 @@ else if (state == 2) {
     
     // Grounded heavy swing - stop momentum
     // INTEGRATED STEP 2: Changed to par_solid
-    if (place_meeting(x, y + 1, par_solid_td)) {
+    if (place_meeting(x, y + 1, par_solid_ss)) {
         hsp = 0; // Note: If you want a "sliding dash attack", you can remove this!
     } 
     
@@ -198,20 +216,20 @@ else if (state == 2) {
 // 1. HORIZONTAL COLLISION & STAIRS (SLOPES)
 // ==========================================
 var step_limit = max(abs(hsp), 8); 
-var was_on_ground = place_meeting(x, y + 1, par_solid_td); // Record if we are on the ground BEFORE moving
+var was_on_ground = place_meeting(x, y + 1, par_solid_ss); // Record if we are on the ground BEFORE moving
 
 // --- UPHILL STEP LOGIC ---
-if (place_meeting(x + hsp, y, par_solid_td)) {
+if (place_meeting(x + hsp, y, par_solid_ss)) {
     var yplus = 0;
     
     // Check upwards pixel by pixel
-    while (place_meeting(x + hsp, y - yplus, par_solid_td) && yplus <= step_limit) {
+    while (place_meeting(x + hsp, y - yplus, par_solid_ss) && yplus <= step_limit) {
         yplus += 1;
     }
     
     // Stop if it's a flat wall
-    if (place_meeting(x + hsp, y - yplus, par_solid_td)) {
-        while (!place_meeting(x + sign(hsp), y, par_solid_td)) {
+    if (place_meeting(x + hsp, y - yplus, par_solid_ss)) {
+        while (!place_meeting(x + sign(hsp), y, par_solid_ss)) {
             x += sign(hsp);
         }
         hsp = 0;
@@ -225,24 +243,24 @@ x += hsp;
 
 // --- DOWNHILL SNAP (Fixes Coyote Time Float) ---
 // DASH/JUMP FIX: Added "&& vsp >= 0" so the slope doesn't cancel your jump or downward dashes!
-if (was_on_ground && vsp >= 0 && !place_meeting(x, y + 1, par_solid_td)) {
+if (was_on_ground && vsp >= 0 && !place_meeting(x, y + 1, par_solid_ss)) {
     var yminus = 0;
     
     // Look downward to see if the ground simply sloped away
-    while (!place_meeting(x, y + yminus, par_solid_td) && yminus <= step_limit) {
+    while (!place_meeting(x, y + yminus, par_solid_ss) && yminus <= step_limit) {
         yminus += 1;
     }
     
     // If we found the slope beneath us, snap our feet perfectly down to it!
-    if (place_meeting(x, y + yminus, par_solid_td)) {
+    if (place_meeting(x, y + yminus, par_solid_ss)) {
         y += yminus - 1; 
     }
 }
 
 // --- VERTICAL COLLISION ---
 // 1. Standard Solid Wall Check
-if (place_meeting(x, y + vsp, par_solid_td)) {
-    while (!place_meeting(x, y + sign(vsp), par_solid_td)) {
+if (place_meeting(x, y + vsp, par_solid_ss)) {
+    while (!place_meeting(x, y + sign(vsp), par_solid_ss)) {
         y += sign(vsp);
     }
     vsp = 0;
@@ -270,7 +288,7 @@ y += vsp;
 // ==========================================
 
 // 1. Check Universally if on the ground (INTEGRATED STEP 2)
-var _is_grounded = place_meeting(x, y + 1, par_solid_td);
+var _is_grounded = place_meeting(x, y + 1, par_solid_ss);
 if (!_is_grounded) {
     var _plat = instance_place(x, y + 1, obj_oneway_platform);
     if (_plat != noone && round(bbox_bottom) <= round(_plat.bbox_top)) {

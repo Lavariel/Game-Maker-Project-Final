@@ -1,7 +1,7 @@
 // Only run if the player is alive
 if (instance_exists(obj_player_topdown)) {
     var dist = point_distance(x, y, obj_player_topdown.x, obj_player_topdown.y);
-    var wall_in_the_way = collision_line(x, y, obj_player_topdown.x, obj_player_topdown.y, obj_wall, false, true);
+    var wall_in_the_way = collision_line(x, y, obj_player_topdown.x, obj_player_topdown.y, obj_wall_td, false, true);
 
     // ==========================================
     // STATE 0: IDLE / PATROL
@@ -28,8 +28,8 @@ if (instance_exists(obj_player_topdown)) {
                         var temp_hsp = lengthdir_x(move_speed * 0.5, patrol_dir);
                         var temp_vsp = lengthdir_y(move_speed * 0.5, patrol_dir);
                         
-                        if (!place_meeting(x + temp_hsp, y, obj_wall)) x += temp_hsp; else patrol_timer = 0;
-                        if (!place_meeting(x, y + temp_vsp, obj_wall)) y += temp_vsp; else patrol_timer = 0;
+                        if (!place_meeting(x + temp_hsp, y, obj_wall_td)) x += temp_hsp; else patrol_timer = 0;
+                        if (!place_meeting(x, y + temp_vsp, obj_wall_td)) y += temp_vsp; else patrol_timer = 0;
                     }
                 } else {
                     is_patrolling = !is_patrolling;
@@ -95,7 +95,7 @@ if (instance_exists(obj_player_topdown)) {
             var dist_to_last = point_distance(x, y, last_seen_x, last_seen_y);
             
             if (dist_to_last > move_speed) {
-                mp_potential_step_object(last_seen_x, last_seen_y, move_speed * 0.75, obj_wall);
+                mp_potential_step_object(last_seen_x, last_seen_y, move_speed * 0.75, obj_wall_td);
                 
                 // Smooth turning here as well!
                 var diff = angle_difference(direction, facing_dir);
@@ -141,7 +141,7 @@ if (instance_exists(obj_player_topdown)) {
             
             if (dist_to_return > move_speed) {
                 
-                mp_potential_step_object(return_x, return_y, move_speed * 0.5, obj_wall);
+                mp_potential_step_object(return_x, return_y, move_speed * 0.5, obj_wall_td);
                 
                 // Smooth turning
                 var diff = angle_difference(direction, facing_dir);
@@ -177,8 +177,8 @@ if (instance_exists(obj_player_topdown)) {
         var push_x = lengthdir_x(1.5, push_dir);
         var push_y = lengthdir_y(1.5, push_dir);
         
-        if (!place_meeting(x + push_x, y, obj_wall)) { x += push_x; }
-        if (!place_meeting(x, y + push_y, obj_wall)) { y += push_y; }
+        if (!place_meeting(x + push_x, y, obj_wall_td)) { x += push_x; }
+        if (!place_meeting(x, y + push_y, obj_wall_td)) { y += push_y; }
     }
 }
 

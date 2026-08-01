@@ -10,8 +10,8 @@
     "path":"folders/Side-scroll/Structure/Object.yy",
   },
   "parentObjectId":{
-    "name":"par_solid_td",
-    "path":"objects/par_solid_td/par_solid_td.yy",
+    "name":"par_solid_ss",
+    "path":"objects/par_solid_ss/par_solid_ss.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,

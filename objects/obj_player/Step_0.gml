@@ -26,7 +26,7 @@ if (state == 0) {
     vsp += gravity_force;
 
     // Jumping
-    if (place_meeting(x, y + 1, obj_wall)) {
+    if (place_meeting(x, y + 1, obj_wall_td)) {
         if (key_jump) {
             vsp = jump_speed;
         }
@@ -96,7 +96,7 @@ else if (state == 2) {
     vsp += gravity_force; 
     
     // 2. MOMENTUM CHECK: Only stop horizontal movement IF we are on the ground!
-    if (place_meeting(x, y + 1, obj_wall)) {
+    if (place_meeting(x, y + 1, obj_wall_td)) {
         hsp = 0; // Heavy, grounded swing
     } 
     // (If we are not on the ground, the game ignores hsp = 0 and lets us fly through the air!)
@@ -114,8 +114,8 @@ else if (state == 2) {
 // COLLISIONS & MOVEMENT (Applies to ALL states)
 // ==========================================
 // Horizontal Collision
-if (place_meeting(x + hsp, y, obj_wall)) {
-    while (!place_meeting(x + sign(hsp), y, obj_wall)) {
+if (place_meeting(x + hsp, y, obj_wall_td)) {
+    while (!place_meeting(x + sign(hsp), y, obj_wall_td)) {
         x += sign(hsp);
     }
     hsp = 0; 
@@ -123,8 +123,8 @@ if (place_meeting(x + hsp, y, obj_wall)) {
 x += hsp;
 
 // Vertical Collision
-if (place_meeting(x, y + vsp, obj_wall)) {
-    while (!place_meeting(x, y + sign(vsp), obj_wall)) {
+if (place_meeting(x, y + vsp, obj_wall_td)) {
+    while (!place_meeting(x, y + sign(vsp), obj_wall_td)) {
         y += sign(vsp);
     }
     vsp = 0; 

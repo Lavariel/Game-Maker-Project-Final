@@ -10,8 +10,8 @@
   "name":"obj_main_menu",
   "overriddenProperties":[],
   "parent":{
-    "name":"Game Manager",
-    "path":"folders/Game Manager.yy",
+    "name":"Option Menu",
+    "path":"folders/Option Menu.yy",
   },
   "parentObjectId":null,
   "persistent":false,

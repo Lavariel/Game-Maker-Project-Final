@@ -10,8 +10,8 @@
   "name":"obj_game_over_timer",
   "overriddenProperties":[],
   "parent":{
-    "name":"save 1",
-    "path":"save 1.yyp",
+    "name":"Game Manager",
+    "path":"folders/Game Manager.yy",
   },
   "parentObjectId":null,
   "persistent":false,

@@ -9,8 +9,8 @@
   "name":"obj_hand_wraps",
   "overriddenProperties":[],
   "parent":{
-    "name":"B's weapon",
-    "path":"folders/Side-scroll/B's weapon.yy",
+    "name":"Legacy",
+    "path":"folders/Legacy.yy",
   },
   "parentObjectId":null,
   "persistent":false,

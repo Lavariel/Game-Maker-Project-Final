@@ -36,7 +36,9 @@ if (_select) {
         
         // Trigger the elevator transition
         var _elevator = instance_create_layer(0, 0, "Instances", obj_elevator);
-        _elevator.target_room = room_goto_next(); 
+        
+        // THE FIX: Use room_next(room) so it stores the room ID without instantly teleporting!
+        _elevator.target_room = room_next(room); 
         _elevator.state = "closing";
     }
 }

@@ -61,7 +61,7 @@ if (!is_broken && _touching != noone && !_is_peeking && peek_target == noone) {
 // ==========================================
 // B. PLAYER SMASH (The Door Breaker)
 // ==========================================
-var _attack = instance_place(x, y, obj_Player_Hitbox);
+var _attack = instance_place(x, y, obj_hitbox_handwraps_td);
 if (_attack != noone && instance_exists(obj_player_topdown) && !is_broken) {
     var _dir = point_direction(x, y, obj_player_topdown.x, obj_player_topdown.y);
     var _diff = angle_difference(_dir, closed_angle);

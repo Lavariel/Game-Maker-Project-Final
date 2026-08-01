@@ -43,7 +43,7 @@ if (abs(swingspeed) < 2 && !is_broken) {
     // ---------------------------------------------------
     // C. PLAYER SMASH (Melee Attack)
     // ---------------------------------------------------
-    var _attack = instance_place(x, y, obj_Player_Hitbox); 
+    var _attack = instance_place(x, y, obj_hitbox_handwraps_td); 
     if (_attack != noone && instance_exists(obj_player_topdown)) {
         
         swingspeed = 20 * swing_dir; 

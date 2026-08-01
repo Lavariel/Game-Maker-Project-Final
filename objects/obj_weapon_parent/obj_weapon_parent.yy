@@ -8,8 +8,8 @@
   "name":"obj_weapon_parent",
   "overriddenProperties":[],
   "parent":{
-    "name":"Game Manager",
-    "path":"folders/Game Manager.yy",
+    "name":"Legacy",
+    "path":"folders/Legacy.yy",
   },
   "parentObjectId":null,
   "persistent":false,

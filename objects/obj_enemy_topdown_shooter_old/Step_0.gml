@@ -2,7 +2,7 @@
 if (instance_exists(obj_player_topdown)) {
     
     var dist = point_distance(x, y, obj_player_topdown.x, obj_player_topdown.y);
-    var wall_in_the_way = collision_line(x, y, obj_player_topdown.x, obj_player_topdown.y, obj_wall, false, true);
+    var wall_in_the_way = collision_line(x, y, obj_player_topdown.x, obj_player_topdown.y, obj_wall_td, false, true);
 
     // ==========================================
     // STATE 0: IDLE (Waiting at their post)
@@ -61,7 +61,7 @@ if (instance_exists(obj_player_topdown)) {
             
             // Walk toward the corner where the player vanished
             if (dist_to_last > move_speed) {
-                mp_potential_step_object(last_seen_x, last_seen_y, move_speed * 0.75, obj_wall);
+                mp_potential_step_object(last_seen_x, last_seen_y, move_speed * 0.75, obj_wall_td);
                 facing_dir = direction;
             } else {
                 image_angle += 1.5; // Arrived. Look around for them.
@@ -91,7 +91,7 @@ if (instance_exists(obj_player_topdown)) {
             
             // Walk back to the starting post
             if (dist_to_return > move_speed && return_timer > 0) {
-                mp_potential_step_object(return_x, return_y, move_speed * 0.5, obj_wall);
+                mp_potential_step_object(return_x, return_y, move_speed * 0.5, obj_wall_td);
                 facing_dir = direction;
             } else {
                 // Arrived at post! Resume standing guard.
@@ -114,8 +114,8 @@ if (instance_exists(obj_player_topdown)) {
         var push_x = lengthdir_x(1.5, push_dir);
         var push_y = lengthdir_y(1.5, push_dir);
         
-        if (!place_meeting(x + push_x, y, obj_wall)) { x += push_x; }
-        if (!place_meeting(x, y + push_y, obj_wall)) { y += push_y; }
+        if (!place_meeting(x + push_x, y, obj_wall_td)) { x += push_x; }
+        if (!place_meeting(x, y + push_y, obj_wall_td)) { y += push_y; }
     }
 }
 
